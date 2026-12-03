@@ -266,7 +266,7 @@ private:
 
     struct tx_scan_info_t
     {
-      cryptonote::keypair in_ephemeral;
+      crypto::public_key output_public_key;
       crypto::key_image ki;
       rct::key mask;
       uint64_t amount;
@@ -841,13 +841,13 @@ private:
 
     bool deinit();
     bool init(std::string daemon_address,
-      boost::optional<epee::net_utils::http::login> daemon_login = boost::none,
+      std::optional<epee::net_utils::http::login> daemon_login = std::nullopt,
       const std::string &proxy = "",
       uint64_t upper_transaction_weight_limit = 0,
       bool trusted_daemon = true,
       epee::net_utils::ssl_options_t ssl_options = epee::net_utils::ssl_support_t::e_ssl_support_autodetect);
     bool set_daemon(std::string daemon_address,
-      boost::optional<epee::net_utils::http::login> daemon_login = boost::none, bool trusted_daemon = true,
+      std::optional<epee::net_utils::http::login> daemon_login = std::nullopt, bool trusted_daemon = true,
       epee::net_utils::ssl_options_t ssl_options = epee::net_utils::ssl_support_t::e_ssl_support_autodetect,
       const std::string &proxy = "");
     bool set_proxy(const std::string &address);
@@ -1340,7 +1340,7 @@ private:
     std::string get_wallet_file() const;
     std::string get_keys_file() const;
     std::string get_daemon_address() const;
-    const boost::optional<epee::net_utils::http::login>& get_daemon_login() const { return m_daemon_login; }
+    const std::optional<epee::net_utils::http::login>& get_daemon_login() const { return m_daemon_login; }
     std::string get_daemon_proxy() const { return m_proxy; }
     uint64_t get_daemon_blockchain_height(std::string& err);
     uint64_t get_daemon_blockchain_target_height(std::string& err);
@@ -1443,7 +1443,8 @@ private:
     bool parse_uri(const std::string &uri, std::string &address, std::string &payment_id, uint64_t &amount, std::string &tx_description, std::string &recipient_name, std::vector<std::string> &unknown_parameters, std::string &error);
     static bool parse_uri_impl(const std::string &uri, const cryptonote::network_type, std::string &address, std::string &payment_id, uint64_t &amount, std::string &tx_description, std::string &recipient_name, std::vector<std::string> &unknown_parameters, std::string &error);
 
-    uint64_t get_blockchain_height_by_date(uint16_t year, uint8_t month, uint8_t day);    // 1<=month<=12, 1<=day<=31
+    static bool is_valid_restore_date(uint16_t year, uint8_t month, uint8_t day);
+    uint64_t get_blockchain_height_by_date(uint16_t year, uint8_t month, uint8_t day);
     uint64_t get_blockchain_height_by_timestamp(uint64_t timestamp);
 
     bool is_synced();
@@ -1720,7 +1721,7 @@ private:
     bool spends_one_of_ours(const cryptonote::transaction &tx) const;
 
     cryptonote::account_base m_account;
-    boost::optional<epee::net_utils::http::login> m_daemon_login;
+    std::optional<epee::net_utils::http::login> m_daemon_login;
     std::string m_daemon_address;
     std::string m_proxy;
     std::string m_wallet_file;

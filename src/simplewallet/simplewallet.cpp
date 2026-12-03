@@ -4021,6 +4021,11 @@ static bool datestr_to_int(const std::string &heightstr, uint16_t &year, uint8_t
     fail_msg_writer() << tr("bad height parameter: ") << heightstr;
     return false;
   }
+  if (!tools::wallet2::is_valid_restore_date(year, month, day))
+  {
+    fail_msg_writer() << tr("invalid restore date: ") << heightstr;
+    return false;
+  }
   return true;
 }
 //----------------------------------------------------------------------------------------------------
@@ -4128,7 +4133,7 @@ bool simple_wallet::init(const boost::program_options::variables_map& vm)
 
       if (m_restore_multisig_wallet)
       {
-        const boost::optional<epee::wipeable_string> parsed = m_electrum_seed.parse_hexstr();
+        const std::optional<epee::wipeable_string> parsed = m_electrum_seed.parse_hexstr();
         if (!parsed)
         {
           fail_msg_writer() << tr("Multisig seed failed verification");
@@ -4615,7 +4620,7 @@ bool simple_wallet::init(const boost::program_options::variables_map& vm)
           try
           {
             if (!datestr_to_int(heightstr, year, month, day))
-              return false;
+              continue;
             m_restore_height = m_wallet->get_blockchain_height_by_date(year, month, day);
             success_msg_writer() << tr("Restore height is: ") << m_restore_height;
             std::string confirm = input_line(tr("Is this okay?"), true);
@@ -5632,7 +5637,7 @@ bool simple_wallet::set_daemon(const std::vector<std::string>& args)
 
     std::string trusted;
 
-    boost::optional<epee::net_utils::http::login> daemon_login = boost::none;
+    std::optional<epee::net_utils::http::login> daemon_login = std::nullopt;
     std::string proxy_address;
     bool proxy_explicitly_set = false;
     for (size_t i = 1; i < args.size(); ++i)
